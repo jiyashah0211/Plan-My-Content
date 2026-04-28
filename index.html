@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PlanMyContent — Not just ideas. Strategic content that works.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+/* ── RESET & BASE ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #F5F0E8; --surface: #EDE5D8; --surface-hover: #E5DBC8;
+  --border: #D8CDB8; --border-light: #C8BAAA;
+  --accent: #E8602C; --accent-dim: #C4440F; --accent-glow: rgba(232,96,44,0.10);
+  --text: #2C2318; --text-muted: #6B5A48; --text-dim: #9E8A76;
+  --gold: #C47A2A; --gold-dim: rgba(196,122,42,0.12);
+  --olive: #5A7A5C; --rose: #B85C3C;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'Outfit', sans-serif; min-height: 100vh; overflow-x: hidden; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── SCREENS ── */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; animation: fadeIn .4s ease; }
+.screen.active.grid-screen { display: grid; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes slideIn { from{opacity:0;transform:translateX(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+@keyframes orbPulse { 0%,100%{transform:scale(1);box-shadow:0 0 80px rgba(232,96,44,.3)} 50%{transform:scale(1.08);box-shadow:0 0 120px rgba(232,96,44,.5)} }
+@keyframes orbInner { from{opacity:.4} to{opacity:1} }
+@keyframes dotBounce { 0%,80%,100%{background:var(--border)} 40%{background:var(--accent)} }
+
+/* ── SHARED ── */
+.logo { display:flex; align-items:center; gap:10px; cursor:pointer; text-decoration:none; }
+.logo-mark { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--rose)); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; color:var(--bg); font-family:'Courier Prime',monospace; flex-shrink:0; }
+.logo-text { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; letter-spacing:-.3px; color:var(--text); }
+.logo-text span { color:var(--accent); }
+.btn { cursor:pointer; font-family:'Outfit',sans-serif; transition:all .2s; border:none; outline:none; }
+.btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text-muted); padding:9px 20px; border-radius:8px; font-size:14px; }
+.btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+.btn-primary { background:var(--accent); color:var(--bg); padding:10px 24px; border-radius:8px; font-size:14px; font-weight:600; }
+.btn-primary:hover { background:#D4521E; transform:translateY(-1px); box-shadow:0 8px 24px rgba(232,96,44,.25); }
+.btn-primary:active { transform:translateY(0); }
+input[type=text],input[type=email],input[type=password],textarea,select {
+  width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text);
+  padding:12px 16px; border-radius:10px; font-size:14px; font-family:'Outfit',sans-serif;
+  outline:none; transition:border-color .2s,box-shadow .2s; resize:vertical; appearance:none;
+}
+input::placeholder,textarea::placeholder { color:var(--text-dim); }
+input:focus,textarea:focus,select:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
+select option { background:var(--surface); }
+textarea { min-height:90px; }
+label { display:block; font-size:13px; font-weight:500; color:var(--text-muted); margin-bottom:8px; letter-spacing:.2px; }
+
+/* ── LANDING ── */
+#screen-landing { position:relative; overflow:hidden; }
+.landing-bg { position:absolute; inset:0; z-index:0; background:radial-gradient(ellipse 80% 60% at 60% -10%,rgba(232,96,44,.1) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 10% 80%,rgba(196,122,42,.08) 0%,transparent 50%),var(--bg); }
+.landing-grid { position:absolute; inset:0; z-index:0; opacity:.03; background-image:linear-gradient(var(--accent) 1px,transparent 1px),linear-gradient(90deg,var(--accent) 1px,transparent 1px); background-size:64px 64px; }
+.landing-nav { position:relative; z-index:10; padding:28px 64px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); backdrop-filter:blur(10px); }
+.nav-actions { display:flex; gap:12px; align-items:center; }
+.landing-hero { flex:1; display:flex; align-items:center; justify-content:center; padding:80px 64px; position:relative; z-index:2; }
+.hero-inner { max-width:760px; text-align:center; }
+.hero-badge { display:inline-flex; align-items:center; gap:8px; background:var(--accent-glow); border:1px solid var(--accent-dim); color:var(--accent); padding:6px 16px; border-radius:100px; font-size:12px; font-weight:500; letter-spacing:.5px; text-transform:uppercase; margin-bottom:32px; }
+.hero-badge::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent); animation:pulse 2s infinite; }
+.hero-title { font-family:'Cormorant Garamond',serif; font-size:clamp(42px,6vw,72px); font-weight:700; line-height:1.1; letter-spacing:-1px; margin-bottom:20px; background:linear-gradient(160deg,var(--text) 0%,rgba(44,35,24,.7) 100%); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.hero-title em { font-style:italic; -webkit-text-fill-color:var(--accent); }
+.hero-sub { font-size:18px; color:var(--text-muted); line-height:1.6; margin-bottom:48px; max-width:520px; margin-left:auto; margin-right:auto; }
+.hero-cta { display:flex; gap:12px; justify-content:center; margin-bottom:64px; }
+.btn-hero { background:var(--accent); color:var(--bg); padding:16px 36px; border-radius:10px; font-size:16px; font-weight:600; }
+.btn-hero:hover { transform:translateY(-2px); box-shadow:0 16px 40px rgba(232,96,44,.3); background:#D4521E; }
+.btn-hero-outline { background:transparent; border:1px solid var(--border); color:var(--text); padding:16px 36px; border-radius:10px; font-size:16px; }
+.btn-hero-outline:hover { border-color:var(--text-muted); }
+.hero-stats { display:flex; gap:48px; justify-content:center; }
+.stat { text-align:center; }
+.stat-num { font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:700; color:var(--text); }
+.stat-label { font-size:13px; color:var(--text-dim); margin-top:4px; }
+
+/* ── AUTH ── */
+.auth-page { display:none; min-height:100vh; grid-template-columns:1fr 1fr; }
+.auth-page.active { display:grid; animation:fadeIn .4s ease; }
+.auth-panel-left { position:relative; overflow:hidden; background:var(--text); display:flex; flex-direction:column; justify-content:space-between; padding:40px 48px; }
+.auth-panel-left-bg { position:absolute; inset:0; z-index:0; background:radial-gradient(ellipse 70% 50% at 80% 10%,rgba(232,96,44,.18) 0%,transparent 60%),radial-gradient(ellipse 60% 60% at 10% 90%,rgba(196,122,42,.12) 0%,transparent 55%),#2C2318; }
+.auth-panel-left-grid { position:absolute; inset:0; z-index:0; opacity:.04; background-image:linear-gradient(rgba(245,240,232,1) 1px,transparent 1px),linear-gradient(90deg,rgba(245,240,232,1) 1px,transparent 1px); background-size:48px 48px; }
+.auth-left-rel { position:relative; z-index:2; }
+.auth-left-logo .logo-text { color:var(--bg); }
+.auth-quote-wrap { position:relative; z-index:2; margin-top:auto; }
+.auth-quote-text { font-family:'Cormorant Garamond',serif; font-size:30px; font-style:italic; font-weight:400; color:var(--bg); line-height:1.45; margin-bottom:28px; opacity:.92; }
+.auth-quote-text em { color:var(--accent); font-style:normal; }
+.auth-steps { display:flex; flex-direction:column; gap:14px; margin-top:28px; }
+.auth-step-item { display:flex; align-items:flex-start; gap:14px; }
+.auth-step-dot { width:28px; height:28px; border-radius:50%; background:rgba(232,96,44,.12); border:1px solid rgba(232,96,44,.4); display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; margin-top:1px; }
+.auth-step-text { font-size:14px; color:rgba(245,240,232,.6); line-height:1.5; }
+.auth-step-text strong { color:rgba(245,240,232,.9); font-weight:500; }
+.auth-left-bottom { position:relative; z-index:2; }
+.auth-left-tagline { font-size:11px; color:rgba(245,240,232,.25); letter-spacing:.8px; }
+.auth-panel-right { background:var(--bg); display:flex; align-items:center; justify-content:center; padding:48px; }
+.auth-form-wrap { width:100%; max-width:420px; }
+.auth-form-header { margin-bottom:32px; }
+.auth-form-header h2 { font-family:'Cormorant Garamond',serif; font-size:38px; font-weight:600; letter-spacing:-.5px; line-height:1.15; margin-bottom:8px; }
+.auth-form-header p { font-size:14px; color:var(--text-muted); line-height:1.5; }
+.auth-form-header p a { color:var(--accent); text-decoration:none; font-weight:500; cursor:pointer; }
+.auth-form-header p a:hover { text-decoration:underline; }
+.auth-field { margin-bottom:20px; position:relative; }
+.auth-field label { font-size:12px; font-weight:500; color:var(--text-muted); margin-bottom:7px; letter-spacing:.3px; text-transform:uppercase; }
+.auth-input { width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:13px 16px; border-radius:10px; font-size:15px; font-family:'Outfit',sans-serif; outline:none; transition:border-color .2s,box-shadow .2s; }
+.auth-input.has-icon { padding-right:48px; }
+.auth-input::placeholder { color:var(--text-dim); }
+.auth-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
+.auth-input-icon { position:absolute; right:14px; bottom:13px; cursor:pointer; color:var(--text-dim); font-size:17px; user-select:none; transition:color .2s; line-height:1; }
+.auth-input-icon:hover { color:var(--text-muted); }
+.auth-field-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.auth-forgot { text-align:right; margin-top:-12px; margin-bottom:20px; }
+.auth-forgot a { font-size:13px; color:var(--accent); text-decoration:none; cursor:pointer; }
+.auth-forgot a:hover { text-decoration:underline; }
+.btn-auth { width:100%; background:var(--accent); color:#fff; padding:14px; border-radius:10px; font-size:15px; font-weight:600; font-family:'Outfit',sans-serif; cursor:pointer; transition:all .25s; margin-bottom:20px; letter-spacing:.1px; border:none; }
+.btn-auth:hover { background:#D4521E; transform:translateY(-1px); box-shadow:0 8px 24px rgba(232,96,44,.28); }
+.btn-auth:active { transform:translateY(0); }
+.btn-auth:disabled { opacity:.6; cursor:not-allowed; transform:none; box-shadow:none; }
+.auth-divider { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+.auth-divider-line { flex:1; height:1px; background:var(--border); }
+.auth-divider-text { font-size:12px; color:var(--text-dim); }
+.btn-social { width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:12px; border-radius:10px; font-size:14px; font-family:'Outfit',sans-serif; cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:16px; }
+.btn-social:hover { border-color:var(--border-light); background:var(--surface-hover); }
+.btn-social svg { width:20px; height:20px; flex-shrink:0; }
+.auth-terms { font-size:12px; color:var(--text-dim); text-align:center; line-height:1.5; margin-top:8px; }
+.auth-terms a { color:var(--text-muted); text-decoration:underline; cursor:pointer; }
+.auth-error-box { background:rgba(184,92,60,.08); border:1px solid rgba(184,92,60,.25); border-radius:10px; padding:12px 16px; margin-bottom:20px; font-size:13px; color:var(--rose); display:flex; gap:8px; align-items:center; }
+.auth-success-box { background:rgba(90,122,92,.08); border:1px solid rgba(90,122,92,.25); border-radius:10px; padding:14px 16px; margin-bottom:24px; display:flex; gap:10px; align-items:flex-start; }
+.auth-success-text { font-size:13px; color:var(--olive); line-height:1.5; }
+.strength-wrap { margin-top:8px; }
+.strength-bar { height:3px; border-radius:2px; background:var(--border); overflow:hidden; margin-bottom:5px; }
+.strength-fill { height:100%; border-radius:2px; transition:width .3s,background .3s; }
+.strength-label { font-size:11px; color:var(--text-dim); }
+.auth-back-btn { display:inline-flex; align-items:center; gap:6px; background:transparent; border:none; color:var(--text-muted); font-size:13px; cursor:pointer; font-family:'Outfit',sans-serif; padding:0; margin-bottom:32px; transition:color .2s; }
+.auth-back-btn:hover { color:var(--text); }
+.otp-row { display:flex; gap:10px; justify-content:center; margin-bottom:24px; }
+.otp-input { width:52px; height:56px; text-align:center; font-size:22px; font-weight:600; background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text); font-family:'Courier Prime',monospace; outline:none; transition:border-color .2s,box-shadow .2s; }
+.otp-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
+.resend-row { text-align:center; font-size:13px; color:var(--text-muted); margin-bottom:24px; }
+.resend-row a { color:var(--accent); cursor:pointer; text-decoration:none; font-weight:500; }
+.resend-row a:hover { text-decoration:underline; }
+.success-center { text-align:center; padding-top:32px; }
+.success-icon-big { font-size:56px; margin-bottom:20px; }
+
+/* ── ONBOARDING ── */
+#screen-onboarding { flex-direction:column; }
+.onboard-nav { padding:24px 48px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
+.onboard-body { flex:1; display:flex; }
+.onboard-sidebar { width:280px; padding:48px 32px; border-right:1px solid var(--border); display:flex; flex-direction:column; gap:4px; position:sticky; top:0; height:calc(100vh - 73px); overflow-y:auto; }
+.sidebar-step { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:8px; transition:all .2s; }
+.sidebar-step.active { background:var(--accent-glow); }
+.sidebar-step-num { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; font-family:'Courier Prime',monospace; flex-shrink:0; border:1px solid var(--border); color:var(--text-dim); transition:all .2s; }
+.sidebar-step.active .sidebar-step-num { background:var(--accent); color:var(--bg); border-color:var(--accent); }
+.sidebar-step.done .sidebar-step-num { background:var(--accent-dim); color:var(--bg); border-color:var(--accent-dim); }
+.sidebar-step-label { font-size:13px; color:var(--text-dim); transition:color .2s; }
+.sidebar-step.active .sidebar-step-label { color:var(--text); font-weight:500; }
+.sidebar-step.done .sidebar-step-label { color:var(--text-muted); }
+.onboard-main { flex:1; padding:56px 64px; max-width:740px; overflow-y:auto; }
+.progress-bar { height:3px; background:var(--border); border-radius:2px; margin-bottom:48px; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--gold)); border-radius:2px; transition:width .4s ease; }
+.step-eyebrow { font-size:12px; color:var(--accent); font-weight:500; text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; font-family:'Courier Prime',monospace; }
+.step-title { font-family:'Cormorant Garamond',serif; font-size:36px; font-weight:600; margin-bottom:8px; letter-spacing:-.5px; }
+.step-sub { font-size:15px; color:var(--text-muted); margin-bottom:36px; line-height:1.5; }
+.field { margin-bottom:24px; }
+.field-row { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.toggle-row { display:flex; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.toggle-opt { flex:1; padding:11px 20px; text-align:center; font-size:14px; cursor:pointer; transition:all .2s; color:var(--text-muted); border:none; background:transparent; font-family:'Outfit',sans-serif; }
+.toggle-opt.active { background:var(--accent); color:var(--bg); font-weight:600; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { padding:8px 16px; border-radius:100px; border:1px solid var(--border); font-size:13px; color:var(--text-muted); cursor:pointer; transition:all .2s; background:transparent; font-family:'Outfit',sans-serif; }
+.chip:hover { border-color:var(--accent); color:var(--accent); }
+.chip.active { border-color:var(--accent); background:var(--accent-glow); color:var(--accent); font-weight:500; }
+.goal-cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.goal-card { padding:20px; border:1px solid var(--border); border-radius:12px; cursor:pointer; transition:all .2s; display:flex; align-items:flex-start; gap:14px; background:transparent; text-align:left; width:100%; font-family:'Outfit',sans-serif; }
+.goal-card:hover { border-color:var(--border-light); background:var(--surface-hover); }
+.goal-card.active { border-color:var(--accent); background:var(--accent-glow); }
+.goal-card-icon { font-size:22px; flex-shrink:0; margin-top:2px; }
+.goal-card-title { font-size:15px; font-weight:600; color:var(--text); margin-bottom:4px; }
+.goal-card-desc { font-size:12px; color:var(--text-muted); }
+.tag-input-area { display:flex; flex-wrap:wrap; gap:8px; padding:10px 12px; background:var(--surface); border:1px solid var(--border); border-radius:10px; min-height:50px; cursor:text; align-items:center; transition:border-color .2s,box-shadow .2s; }
+.tag-input-area.focused { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
+.tag-item { background:var(--accent-glow); border:1px solid var(--accent-dim); color:var(--accent); padding:4px 10px; border-radius:6px; font-size:12px; display:flex; align-items:center; gap:6px; }
+.tag-remove { cursor:pointer; opacity:.7; line-height:1; }
+.tag-remove:hover { opacity:1; }
+.tag-bare-input { border:none; background:transparent; outline:none; color:var(--text); font-size:14px; font-family:'Outfit',sans-serif; flex:1; min-width:120px; padding:2px 0; }
+.output-cards { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.output-card { padding:28px; border:2px solid var(--border); border-radius:16px; cursor:pointer; transition:all .25s; position:relative; overflow:hidden; text-align:left; background:var(--surface); width:100%; font-family:'Outfit',sans-serif; }
+.output-card:hover { border-color:var(--border-light); transform:translateY(-2px); }
+.output-card.active { border-color:var(--accent); background:var(--accent-glow); }
+.output-card.active::after { content:'✓'; position:absolute; top:14px; right:14px; width:22px; height:22px; background:var(--accent); color:var(--bg); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
+.output-card-icon { font-size:32px; margin-bottom:14px; }
+.output-card-title { font-size:18px; font-weight:600; font-family:'Cormorant Garamond',serif; margin-bottom:6px; }
+.output-card-sub { font-size:13px; color:var(--text-muted); line-height:1.5; }
+.output-card-tag { display:inline-block; margin-top:12px; padding:4px 10px; background:var(--gold-dim); color:var(--gold); border-radius:6px; font-size:11px; font-weight:500; }
+.step-actions { display:flex; gap:12px; margin-top:48px; padding-top:28px; border-top:1px solid var(--border); }
+.btn-back-step { background:transparent; border:1px solid var(--border); color:var(--text-muted); padding:12px 28px; border-radius:10px; font-size:14px; font-family:'Outfit',sans-serif; cursor:pointer; transition:all .2s; }
+.btn-back-step:hover { border-color:var(--border-light); color:var(--text); }
+.btn-next-step { background:var(--accent); border:none; color:var(--bg); padding:12px 32px; border-radius:10px; font-size:14px; font-weight:600; font-family:'Outfit',sans-serif; cursor:pointer; transition:all .25s; margin-left:auto; }
+.btn-next-step:hover { transform:translateY(-1px); box-shadow:0 8px 24px rgba(232,96,44,.25); background:#D4521E; }
+
+/* ── LOADING ── */
+#screen-loading { align-items:center; justify-content:center; padding:48px; text-align:center; }
+.loading-orb { width:120px; height:120px; border-radius:50%; background:radial-gradient(circle at 40% 35%,var(--accent),var(--rose)); animation:orbPulse 3s ease-in-out infinite; margin-bottom:40px; position:relative; box-shadow:0 0 80px rgba(232,96,44,.3); }
+.loading-orb::after { content:''; position:absolute; inset:12px; border-radius:50%; background:var(--bg); }
+.loading-orb-inner { position:absolute; inset:18px; border-radius:50%; background:radial-gradient(circle,var(--accent-glow),transparent); z-index:1; animation:orbInner 2s ease-in-out infinite alternate; }
+.loading-title { font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:600; margin-bottom:16px; }
+.loading-message { font-size:16px; color:var(--accent); min-height:24px; font-family:'Courier Prime',monospace; letter-spacing:.3px; transition:opacity .4s; }
+.loading-dots { display:flex; gap:6px; justify-content:center; margin-top:32px; }
+.loading-dot { width:6px; height:6px; border-radius:50%; background:var(--border); animation:dotBounce 1.4s infinite; }
+.loading-dot:nth-child(2) { animation-delay:.2s; }
+.loading-dot:nth-child(3) { animation-delay:.4s; }
+
+/* ── RESULTS ── */
+#screen-results { flex-direction:column; }
+.results-header-bar { background:var(--surface); border-bottom:1px solid var(--border); padding:20px 48px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+.results-title-area h2 { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:600; }
+.results-title-area p { font-size:13px; color:var(--text-muted); margin-top:2px; }
+.view-toggle { display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+.view-opt { padding:8px 18px; font-size:13px; cursor:pointer; transition:all .2s; color:var(--text-muted); border:none; background:transparent; font-family:'Outfit',sans-serif; }
+.view-opt.active { background:var(--accent); color:var(--bg); font-weight:600; }
+.results-actions { display:flex; gap:10px; }
+.decision-row { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:16px; padding:8px 2px; }
+.decision-label { font-size:12px; color:var(--text-muted); letter-spacing:.2px; }
+.btn-regen { background:transparent; border:1px solid var(--border); color:var(--text-muted); padding:9px 18px; border-radius:8px; font-size:13px; font-family:'Outfit',sans-serif; cursor:pointer; transition:all .2s; }
+.btn-regen:hover { border-color:var(--olive); color:var(--olive); }
+.btn-generate { background:var(--accent); border:1px solid var(--accent); color:var(--bg); padding:9px 18px; border-radius:8px; font-size:13px; font-family:'Outfit',sans-serif; font-weight:600; cursor:pointer; transition:all .2s; }
+.btn-generate:hover { background:#D4521E; border-color:#D4521E; }
+.btn-dash { background:transparent; border:1px solid var(--border); color:var(--text-muted); padding:9px 18px; border-radius:8px; font-size:13px; font-family:'Outfit',sans-serif; cursor:pointer; transition:all .2s; }
+.btn-dash:hover { border-color:var(--accent); color:var(--accent); }
+.refinement-panel { margin-top:14px; padding:18px; border:1px solid var(--border); border-radius:12px; background:var(--surface); display:none; }
+.refinement-panel.active { display:block; animation:fadeIn .25s ease; }
+.refinement-title { font-size:13px; font-weight:600; color:var(--text); margin-bottom:6px; }
+.refinement-sub { font-size:12px; color:var(--text-muted); margin-bottom:12px; }
+.refinement-actions { display:flex; gap:10px; margin-top:10px; }
+.results-flow-note { font-size:12px; color:var(--olive); margin-top:4px; }
+.results-body { flex:1; padding:36px 48px; }
+.filter-row { display:flex; gap:10px; margin-bottom:28px; flex-wrap:wrap; }
+.filter-chip { padding:7px 16px; border-radius:8px; border:1px solid var(--border); font-size:13px; color:var(--text-muted); cursor:pointer; transition:all .2s; background:transparent; font-family:'Outfit',sans-serif; }
+.filter-chip:hover { border-color:var(--border-light); color:var(--text); }
+.filter-chip.active { border-color:var(--accent); color:var(--accent); background:var(--accent-glow); }
+.ideas-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
+.idea-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; transition:all .25s; }
+.idea-card:hover { border-color:var(--border-light); transform:translateY(-2px); box-shadow:0 8px 32px rgba(44,35,24,.08); }
+.idea-card-num { font-family:'Courier Prime',monospace; font-size:11px; color:var(--text-dim); margin-bottom:12px; }
+.idea-card-title { font-size:15px; font-weight:600; margin-bottom:10px; line-height:1.4; color:var(--text); }
+.idea-card-hook { font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:14px; }
+.idea-card-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+.tag-pill { padding:3px 10px; border-radius:100px; font-size:11px; font-weight:500; }
+.tag-platform { background:rgba(90,122,92,.12); color:var(--olive); }
+.tag-type { background:var(--gold-dim); color:var(--gold); }
+.tag-pain { background:rgba(184,92,60,.1); color:var(--rose); }
+.idea-card-actions { display:flex; gap:8px; }
+.card-btn { padding:6px 14px; border-radius:6px; font-size:12px; cursor:pointer; border:1px solid var(--border); background:transparent; color:var(--text-muted); font-family:'Outfit',sans-serif; transition:all .2s; }
+.card-btn:hover { border-color:var(--accent); color:var(--accent); }
+.card-btn.saved { background:var(--accent-glow); border-color:var(--accent-dim); color:var(--accent); }
+.plan-grid { display:flex; flex-direction:column; gap:20px; }
+.day-header { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.day-badge { padding:5px 14px; border-radius:100px; font-size:12px; font-weight:600; font-family:'Courier Prime',monospace; flex-shrink:0; }
+.day-divider { flex:1; height:1px; background:var(--border); }
+.day-goal-label { font-size:12px; color:var(--text-dim); flex-shrink:0; }
+.plan-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px; display:grid; grid-template-columns:1fr auto; gap:20px; transition:all .25s; }
+.plan-card:hover { border-color:var(--border-light); }
+.plan-card-title { font-size:17px; font-weight:600; margin-bottom:8px; color:var(--text); }
+.plan-card-hook { font-size:13px; color:var(--accent); margin-bottom:6px; font-style:italic; }
+.plan-card-angle { font-size:13px; color:var(--text-muted); margin-bottom:10px; line-height:1.5; }
+.plan-card-why { font-size:12px; color:var(--text-dim); padding:8px 12px; background:rgba(44,35,24,.04); border-radius:6px; border-left:2px solid var(--accent-dim); margin-bottom:14px; }
+.plan-card-right { display:flex; flex-direction:column; align-items:flex-end; gap:10px; min-width:130px; }
+.format-badge { padding:5px 12px; border-radius:6px; font-size:11px; font-weight:600; background:var(--gold-dim); color:var(--gold); white-space:nowrap; }
+.flow-actions { margin-top:28px; border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:18px; display:none; }
+.flow-actions.active { display:block; animation:fadeIn .25s ease; }
+.flow-actions h3 { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:600; margin-bottom:6px; }
+.flow-actions p { font-size:13px; color:var(--text-muted); margin-bottom:14px; }
+.flow-actions-row { display:flex; gap:10px; flex-wrap:wrap; }
+
+/* ── ACTION PAGES ── */
+.action-screen { flex-direction:column; }
+.action-nav { padding:20px 48px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
+.action-shell { padding:36px 48px; max-width:980px; width:100%; margin:0 auto; }
+.action-head h2 { font-family:'Cormorant Garamond',serif; font-size:34px; font-weight:600; margin-bottom:8px; }
+.action-head p { font-size:14px; color:var(--text-muted); margin-bottom:22px; }
+.action-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; }
+.action-list { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+.action-list-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--bg); font-size:13px; color:var(--text); }
+.action-kicker { font-size:12px; color:var(--olive); margin-bottom:12px; }
+.action-footer { margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; }
+.copy-textarea { min-height:260px; font-family:'Courier Prime',monospace; font-size:13px; }
+.tiny-pill { padding:4px 10px; border-radius:100px; font-size:11px; background:var(--accent-glow); color:var(--accent); border:1px solid var(--accent-dim); }
+
+/* ── DASHBOARD ── */
+#screen-dashboard { flex-direction:column; }
+.dash-nav { padding:20px 48px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
+.dash-body { flex:1; display:flex; }
+.dash-sidebar { width:240px; padding:28px 16px; border-right:1px solid var(--border); }
+.dash-nav-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px; cursor:pointer; font-size:14px; color:var(--text-muted); transition:all .2s; margin-bottom:2px; }
+.dash-nav-item:hover { color:var(--text); background:var(--surface-hover); }
+.dash-nav-item.active { color:var(--accent); background:var(--accent-glow); }
+.dash-nav-icon { font-size:16px; }
+.dash-content { flex:1; padding:40px 48px; }
+.dash-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:32px; }
+.dash-header h2 { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:600; }
+.dash-header p { font-size:14px; color:var(--text-muted); margin-top:4px; }
+.dash-empty { text-align:center; padding:80px 40px; }
+.dash-empty-icon { font-size:48px; margin-bottom:16px; }
+.dash-empty-title { font-size:18px; font-weight:600; margin-bottom:8px; }
+.dash-empty-sub { font-size:14px; color:var(--text-muted); margin-bottom:24px; }
+.dash-panel { display:none; }
+.dash-panel.active { display:block; animation:fadeIn .3s ease; }
+.settings-form { max-width:480px; }
+.settings-form .field { margin-bottom:20px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width:768px) {
+  .auth-page { grid-template-columns:1fr; }
+  .auth-panel-left { display:none; }
+  .auth-panel-right { padding:32px 24px; }
+  .landing-nav { padding:20px 24px; }
+  .landing-hero { padding:48px 24px; }
+  .hero-stats { gap:24px; }
+  .onboard-sidebar { display:none; }
+  .onboard-main { padding:32px 24px; max-width:100%; }
+  .results-header-bar { padding:16px 24px; }
+  .results-body { padding:24px; }
+  .action-nav { padding:16px 24px; }
+  .action-shell { padding:24px; }
+  .dash-sidebar { display:none; }
+  .dash-content { padding:24px; }
+  .field-row { grid-template-columns:1fr; }
+  .goal-cards { grid-template-columns:1fr; }
+  .output-cards { grid-template-columns:1fr; }
+  .plan-card { grid-template-columns:1fr; }
+  .plan-card-right { align-items:flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     LANDING
+════════════════════════════════════════ -->
+<div id="screen-landing" class="screen active">
+  <div class="landing-bg"></div>
+  <div class="landing-grid"></div>
+  <nav class="landing-nav">
+    <a class="logo" onclick="go('landing')">
+      <div class="logo-mark">P</div>
+      <span class="logo-text">Plan<span>My</span>Content</span>
+    </a>
+    <div class="nav-actions">
+      <button class="btn btn-ghost" onclick="go('dashboard')">Dashboard</button>
+      <button class="btn btn-ghost" onclick="go('login')">Sign In</button>
+      <button class="btn btn-primary" onclick="go('signup')">Get Started Free</button>
+    </div>
+  </nav>
+  <div class="landing-hero">
+    <div class="hero-inner">
+      <div class="hero-badge">AI Content Strategist</div>
+      <h1 class="hero-title">Not just ideas.<br><em>Strategic content</em> that works.</h1>
+      <p class="hero-sub">Tell us about your brand once. Get a content strategy built around your goals, audience, and voice — in under 2 minutes.</p>
+      <div class="hero-cta">
+        <button class="btn btn-hero" onclick="go('signup')">Generate My Content Strategy →</button>
+        <button class="btn btn-hero-outline" onclick="go('dashboard')">View Dashboard</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">7-Day</div><div class="stat-label">Structured Plans</div></div>
+        <div class="stat"><div class="stat-num">20+</div><div class="stat-label">Content Ideas</div></div>
+        <div class="stat"><div class="stat-num">8</div><div class="stat-label">Platforms Supported</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     LOGIN
+════════════════════════════════════════ -->
+<div id="screen-login" class="auth-page">
+  <div class="auth-panel-left">
+    <div class="auth-panel-left-bg"></div>
+    <div class="auth-panel-left-grid"></div>
+    <div class="auth-left-rel">
+      <a class="logo auth-left-logo" onclick="go('landing')">
+        <div class="logo-mark">P</div>
+        <span class="logo-text">Plan<span>My</span>Content</span>
+      </a>
+    </div>
+    <div class="auth-quote-wrap">
+      <div class="auth-quote-text">Strategy is the <em>art</em> of knowing what to say, to whom, and when.</div>
+      <div class="auth-steps">
+        <div class="auth-step-item"><div class="auth-step-dot">🎯</div><div class="auth-step-text"><strong>Set your goals</strong> — Tell us what you're working towards.</div></div>
+        <div class="auth-step-item"><div class="auth-step-dot">🧠</div><div class="auth-step-text"><strong>We strategise</strong> — AI builds your plan around your brand.</div></div>
+        <div class="auth-step-item"><div class="auth-step-dot">🚀</div><div class="auth-step-text"><strong>You execute</strong> — Post with purpose, not guesswork.</div></div>
+      </div>
+    </div>
+    <div class="auth-left-bottom"><div class="auth-left-tagline">NOT JUST IDEAS. STRATEGIC CONTENT THAT WORKS.</div></div>
+  </div>
+  <div class="auth-panel-right">
+    <div class="auth-form-wrap">
+      <div class="auth-form-header">
+        <h2>Welcome back.</h2>
+        <p>Don't have an account? <a onclick="go('signup')">Sign up free →</a></p>
+      </div>
+      <div id="login-error" class="auth-error-box" style="display:none">⚠ <span id="login-error-msg"></span></div>
+      <button class="btn-social" type="button">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Continue with Google
+      </button>
+      <div class="auth-divider"><div class="auth-divider-line"></div><span class="auth-divider-text">or sign in with email</span><div class="auth-divider-line"></div></div>
+      <div class="auth-field">
+        <label>Email Address</label>
+        <input class="auth-input" type="email" id="login-email" placeholder="you@yourcompany.com" />
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <input class="auth-input has-icon" type="password" id="login-password" placeholder="Your password" onkeydown="if(event.key==='Enter')loginSubmit()" />
+        <span class="auth-input-icon" onclick="togglePass('login-password',this)">👁</span>
+      </div>
+      <div class="auth-forgot"><a onclick="go('forgot')">Forgot password?</a></div>
+      <button class="btn-auth" id="login-btn" onclick="loginSubmit()">Sign In to My Account</button>
+      <div class="auth-terms">By continuing, you agree to our <a>Terms of Service</a> and <a>Privacy Policy</a>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SIGNUP
+════════════════════════════════════════ -->
+<div id="screen-signup" class="auth-page">
+  <div class="auth-panel-left">
+    <div class="auth-panel-left-bg"></div>
+    <div class="auth-panel-left-grid"></div>
+    <div class="auth-left-rel">
+      <a class="logo auth-left-logo" onclick="go('landing')">
+        <div class="logo-mark">P</div>
+        <span class="logo-text">Plan<span>My</span>Content</span>
+      </a>
+    </div>
+    <div class="auth-quote-wrap">
+      <div class="auth-quote-text">Your brand has a story worth telling. Let's make sure <em>the right people</em> hear it.</div>
+      <div class="auth-steps">
+        <div class="auth-step-item"><div class="auth-step-dot">✏️</div><div class="auth-step-text"><strong>Brand setup</strong> — Takes 3 minutes, saves hours of guessing.</div></div>
+        <div class="auth-step-item"><div class="auth-step-dot">💡</div><div class="auth-step-text"><strong>Instant ideas</strong> — 10–20 content ideas generated for you.</div></div>
+        <div class="auth-step-item"><div class="auth-step-dot">📅</div><div class="auth-step-text"><strong>7-day plan</strong> — A full week of strategic content, ready to post.</div></div>
+      </div>
+    </div>
+    <div class="auth-left-bottom"><div class="auth-left-tagline">NOT JUST IDEAS. STRATEGIC CONTENT THAT WORKS.</div></div>
+  </div>
+  <div class="auth-panel-right">
+    <div class="auth-form-wrap">
+      <div class="auth-form-header">
+        <h2>Create your account.</h2>
+        <p>Already have an account? <a onclick="go('login')">Sign in →</a></p>
+      </div>
+      <div id="signup-error" class="auth-error-box" style="display:none">⚠ <span id="signup-error-msg"></span></div>
+      <button class="btn-social" type="button">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Sign up with Google
+      </button>
+      <div class="auth-divider"><div class="auth-divider-line"></div><span class="auth-divider-text">or sign up with email</span><div class="auth-divider-line"></div></div>
+      <div class="auth-field-row">
+        <div class="auth-field"><label>First Name</label><input class="auth-input" type="text" id="signup-fname" placeholder="Ada" /></div>
+        <div class="auth-field"><label>Last Name</label><input class="auth-input" type="text" id="signup-lname" placeholder="Lovelace" /></div>
+      </div>
+      <div class="auth-field"><label>Email Address</label><input class="auth-input" type="email" id="signup-email" placeholder="you@yourcompany.com" /></div>
+      <div class="auth-field">
+        <label>Password</label>
+        <input class="auth-input has-icon" type="password" id="signup-password" placeholder="Min. 8 characters" oninput="updateStrength('signup-password','signup-strength','signup-strength-label')" onkeydown="if(event.key==='Enter')signupSubmit()" />
+        <span class="auth-input-icon" onclick="togglePass('signup-password',this)">👁</span>
+        <div class="strength-wrap" id="signup-strength-wrap" style="display:none">
+          <div class="strength-bar"><div class="strength-fill" id="signup-strength"></div></div>
+          <span class="strength-label" id="signup-strength-label"></span>
+        </div>
+      </div>
+      <button class="btn-auth" id="signup-btn" onclick="signupSubmit()">Create My Free Account →</button>
+      <div class="auth-terms">By creating an account, you agree to our <a>Terms of Service</a> and <a>Privacy Policy</a>. No credit card required.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     FORGOT PASSWORD
+════════════════════════════════════════ -->
+<div id="screen-forgot" class="auth-page">
+  <div class="auth-panel-left">
+    <div class="auth-panel-left-bg"></div>
+    <div class="auth-panel-left-grid"></div>
+    <div class="auth-left-rel">
+      <a class="logo auth-left-logo" onclick="go('landing')">
+        <div class="logo-mark">P</div>
+        <span class="logo-text">Plan<span>My</span>Content</span>
+      </a>
+    </div>
+    <div class="auth-quote-wrap">
+      <div class="auth-quote-text">It happens to everyone. <em>Resetting</em> is the first step back to consistency.</div>
+      <div class="auth-steps">
+        <div class="auth-step-item"><div class="auth-step-dot">📧</div><div class="auth-step-text"><strong>Verify your email</strong> — We'll send a 6-digit code to confirm it's you.</div></div>
+        <div class="auth-step-item"><div class="auth-step-dot">🔐</div><div class="auth-step-text"><strong>Reset your password</strong> — Choose something strong and memorable.</div></div>
+        <div class="auth-step-item"><div class="auth-step-dot">✅</div><div class="auth-step-text"><strong>Back in seconds</strong> — Sign in and pick up right where you left off.</div></div>
+      </div>
+    </div>
+    <div class="auth-left-bottom"><div class="auth-left-tagline">NOT JUST IDEAS. STRATEGIC CONTENT THAT WORKS.</div></div>
+  </div>
+  <div class="auth-panel-right">
+    <div class="auth-form-wrap">
+      <!-- STEP: EMAIL -->
+      <div id="forgot-step-email">
+        <button class="auth-back-btn" onclick="go('login')">← Back to Sign In</button>
+        <div class="auth-form-header">
+          <h2>Forgot your password?</h2>
+          <p>No worries — enter your email and we'll send you a reset code.</p>
+        </div>
+        <div id="forgot-error" class="auth-error-box" style="display:none">⚠ <span id="forgot-error-msg"></span></div>
+        <div class="auth-field"><label>Email Address</label><input class="auth-input" type="email" id="forgot-email" placeholder="you@yourcompany.com" onkeydown="if(event.key==='Enter')forgotEmailSubmit()" /></div>
+        <button class="btn-auth" onclick="forgotEmailSubmit()">Send Reset Code →</button>
+        <div style="text-align:center;font-size:13px;color:var(--text-muted)">Remember it now? <a style="color:var(--accent);cursor:pointer" onclick="go('login')">Sign in →</a></div>
+      </div>
+
+      <!-- STEP: OTP -->
+      <div id="forgot-step-otp" style="display:none">
+        <button class="auth-back-btn" onclick="forgotGoBack()">← Back</button>
+        <div class="auth-form-header">
+          <h2>Check your email.</h2>
+          <p>We sent a 6-digit code to <strong id="forgot-email-display" style="color:var(--text)"></strong>. Enter it below.</p>
+        </div>
+        <div id="otp-error" class="auth-error-box" style="display:none">⚠ Wrong code. Try again.</div>
+        <div class="otp-row" id="otp-row"></div>
+        <div class="resend-row" id="resend-row"><span id="resend-text">Didn't receive it? <a onclick="startResend()">Resend code</a></span></div>
+        <button class="btn-auth" id="otp-verify-btn" onclick="otpVerify()" disabled>Verify Code →</button>
+      </div>
+
+      <!-- STEP: RESET -->
+      <div id="forgot-step-reset" style="display:none">
+        <button class="auth-back-btn" onclick="showForgotStep('otp')">← Back</button>
+        <div class="auth-form-header">
+          <h2>Set a new password.</h2>
+          <p>Make it strong — you won't have to do this again for a while.</p>
+        </div>
+        <div id="reset-error" class="auth-error-box" style="display:none">⚠ <span id="reset-error-msg"></span></div>
+        <div class="auth-field">
+          <label>New Password</label>
+          <input class="auth-input has-icon" type="password" id="reset-new-pass" placeholder="Min. 8 characters" oninput="updateStrength('reset-new-pass','reset-strength','reset-strength-label')" />
+          <span class="auth-input-icon" onclick="togglePass('reset-new-pass',this)">👁</span>
+          <div class="strength-wrap" id="reset-strength-wrap" style="display:none">
+            <div class="strength-bar"><div class="strength-fill" id="reset-strength"></div></div>
+            <span class="strength-label" id="reset-strength-label"></span>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label>Confirm New Password</label>
+          <input class="auth-input has-icon" type="password" id="reset-confirm-pass" placeholder="Re-enter your password" onkeydown="if(event.key==='Enter')resetSubmit()" />
+          <span class="auth-input-icon" onclick="togglePass('reset-confirm-pass',this)">👁</span>
+        </div>
+        <button class="btn-auth" onclick="resetSubmit()">Update Password →</button>
+      </div>
+
+      <!-- STEP: DONE -->
+      <div id="forgot-step-done" style="display:none">
+        <div class="success-center">
+          <div class="success-icon-big">✅</div>
+          <div class="auth-form-header" style="text-align:center">
+            <h2>Password updated!</h2>
+            <p>Your password has been successfully reset. You're all set to sign back in.</p>
+          </div>
+          <button class="btn-auth" onclick="go('login')">Back to Sign In →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     ONBOARDING
+════════════════════════════════════════ -->
+<div id="screen-onboarding" class="screen">
+  <nav class="onboard-nav">
+    <a class="logo" onclick="go('landing')">
+      <div class="logo-mark">P</div>
+      <span class="logo-text">Plan<span>My</span>Content</span>
+    </a>
+    <span id="onboard-step-counter" style="font-size:13px;color:var(--text-muted)">Step 1 of 7</span>
+  </nav>
+  <div class="onboard-body">
+    <div class="onboard-sidebar" id="onboard-sidebar"></div>
+    <div class="onboard-main" id="onboard-main">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div id="step-content"></div>
+      <div class="step-actions">
+        <button class="btn btn-back-step" onclick="onboardBack()">← Back</button>
+        <button class="btn btn-next-step" id="btn-next" onclick="onboardNext()">Continue →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     LOADING
+════════════════════════════════════════ -->
+<div id="screen-loading" class="screen">
+  <div class="loading-orb"><div class="loading-orb-inner"></div></div>
+  <h2 class="loading-title">Building your strategy…</h2>
+  <div class="loading-message" id="loading-message">Understanding your brand…</div>
+  <div class="loading-dots">
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     RESULTS
+════════════════════════════════════════ -->
+<div id="screen-results" class="screen">
+  <div class="results-header-bar">
+    <div class="results-title-area">
+      <h2>Result Page ✨</h2>
+      <p id="results-brand-line">Selected topic ideas for your brand (Max 10 cards)</p>
+      <p id="results-refine-note" class="results-flow-note" style="display:none"></p>
+    </div>
+    <div class="view-toggle">
+      <button class="view-opt active" id="view-ideas-btn" onclick="setResultsView('ideas')">💡 Ideas View</button>
+      <button class="view-opt" id="view-plan-btn" onclick="setResultsView('plan')">🗓️ 7-Day Plan</button>
+    </div>
+    <div class="results-actions"></div>
+  </div>
+  <div class="results-header-bar" style="padding-top:0;border-bottom:none;background:transparent">
+    <div class="refinement-panel" id="refinement-panel">
+      <div class="refinement-title">Refinement Step (Feedback model with text input)</div>
+      <div class="refinement-sub">Tell the AI what to improve, then we will regenerate ideas based on your feedback.</div>
+      <textarea id="refinement-input" placeholder="Example: Give stronger hooks for LinkedIn founders and make ideas less generic."></textarea>
+      <div class="refinement-actions">
+        <button class="btn btn-primary" onclick="submitRefinementStep()">Apply Feedback & Re-Generate</button>
+        <button class="btn btn-ghost" onclick="closeRefinementStep()">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div class="results-body">
+    <div id="results-ideas-view">
+      <div class="filter-row" id="filter-row"></div>
+      <div class="ideas-grid" id="ideas-grid"></div>
+    </div>
+    <div id="results-plan-view" style="display:none">
+      <div class="plan-grid" id="plan-grid"></div>
+    </div>
+    <div class="decision-row">
+      <span class="decision-label">Like</span>
+      <span class="decision-label">DisLike</span>
+    </div>
+    <div class="results-actions" style="margin-bottom:6px">
+      <button class="btn btn-generate" onclick="handleGenerateFromIdeas()">Generate</button>
+      <button class="btn btn-regen" onclick="openRefinementStep()">Re-Generate</button>
+    </div>
+    <div class="flow-actions" id="flow-actions">
+      <h3>Actions</h3>
+      <p>Save full plan, save individual idea, copy, regenerate, then continue to Dashboard or Settings.</p>
+      <div class="flow-actions-row">
+        <button class="btn btn-primary" onclick="openSaveFullPlanPage()">Save Full Plan</button>
+        <button class="btn btn-ghost" onclick="openSaveIndividualPage()">Save Individual Idea</button>
+        <button class="btn btn-ghost" onclick="openCopyPage()">Copy</button>
+        <button class="btn btn-ghost" onclick="openRefinementStep()">Regenerate</button>
+        <button class="btn btn-dash" onclick="go('dashboard')">Dashboard</button>
+        <button class="btn btn-dash" onclick="go('dashboard'); setDashTab('settings');">Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     ACTION: SAVE FULL PLAN
+════════════════════════════════════════ -->
+<div id="screen-save-full-plan" class="screen action-screen">
+  <nav class="action-nav">
+    <a class="logo" onclick="go('results')">
+      <div class="logo-mark">P</div>
+      <span class="logo-text">Plan<span>My</span>Content</span>
+    </a>
+    <button class="btn btn-ghost" onclick="go('results')">← Back to Results</button>
+  </nav>
+  <div class="action-shell">
+    <div class="action-head">
+      <h2>Full Plan Saved</h2>
+      <p>Your weekly content strategy has been saved. You can now review it anytime from Dashboard.</p>
+    </div>
+    <div class="action-card">
+      <div class="action-kicker" id="save-full-plan-summary"></div>
+      <div class="action-list" id="save-full-plan-list"></div>
+      <div class="action-footer">
+        <button class="btn btn-primary" onclick="go('dashboard'); setDashTab('plans');">Open Saved Plans</button>
+        <button class="btn btn-ghost" onclick="go('results')">Back to Results</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     ACTION: SAVE INDIVIDUAL IDEA
+════════════════════════════════════════ -->
+<div id="screen-save-individual" class="screen action-screen">
+  <nav class="action-nav">
+    <a class="logo" onclick="go('results')">
+      <div class="logo-mark">P</div>
+      <span class="logo-text">Plan<span>My</span>Content</span>
+    </a>
+    <button class="btn btn-ghost" onclick="go('results')">← Back to Results</button>
+  </nav>
+  <div class="action-shell">
+    <div class="action-head">
+      <h2>Save Individual Ideas</h2>
+      <p>Select any ideas you want to keep. Saved ideas are available in your Dashboard.</p>
+    </div>
+    <div class="action-card">
+      <div class="action-kicker" id="save-individual-summary"></div>
+      <div class="ideas-grid" id="save-individual-grid"></div>
+      <div class="action-footer">
+        <button class="btn btn-primary" onclick="go('dashboard'); setDashTab('ideas');">Open Saved Ideas</button>
+        <button class="btn btn-ghost" onclick="go('results')">Back to Results</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     ACTION: COPY PAGE
+════════════════════════════════════════ -->
+<div id="screen-copy-page" class="screen action-screen">
+  <nav class="action-nav">
+    <a class="logo" onclick="go('results')">
+      <div class="logo-mark">P</div>
+      <span class="logo-text">Plan<span>My</span>Content</span>
+    </a>
+    <button class="btn btn-ghost" onclick="go('results')">← Back to Results</button>
+  </nav>
+  <div class="action-shell">
+    <div class="action-head">
+      <h2>Copy Plan Page</h2>
+      <p>Review the final text, then copy it in one click.</p>
+    </div>
+    <div class="action-card">
+      <textarea id="copy-page-text" class="copy-textarea" readonly></textarea>
+      <div class="action-footer">
+        <button class="btn btn-primary" id="copy-page-btn" onclick="copyPlanFromPage(this)">Copy to Clipboard</button>
+        <span class="tiny-pill" id="copy-page-status">Ready to copy</span>
+        <button class="btn btn-ghost" onclick="go('results')">Back to Results</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     DASHBOARD
+════════════════════════════════════════ -->
+<div id="screen-dashboard" class="screen">
+  <nav class="dash-nav">
+    <a class="logo" onclick="go('landing')">
+      <div class="logo-mark">P</div>
+      <span class="logo-text">Plan<span>My</span>Content</span>
+    </a>
+    <button class="btn btn-primary" onclick="go('onboarding')">+ New Strategy</button>
+  </nav>
+  <div class="dash-body">
+    <div class="dash-sidebar">
+      <div class="dash-nav-item active" data-tab="plans" onclick="setDashTab('plans')"><span class="dash-nav-icon">🗓️</span> Saved Plans</div>
+      <div class="dash-nav-item" data-tab="ideas" onclick="setDashTab('ideas')"><span class="dash-nav-icon">💡</span> Saved Ideas</div>
+      <div class="dash-nav-item" data-tab="brands" onclick="setDashTab('brands')"><span class="dash-nav-icon">🏷️</span> Brand Profiles</div>
+      <div class="dash-nav-item" data-tab="settings" onclick="setDashTab('settings')"><span class="dash-nav-icon">⚙️</span> Settings</div>
+    </div>
+    <div class="dash-content">
+      <div class="dash-panel active" id="dash-plans">
+        <div class="dash-header"><div><h2>Saved Plans</h2><p>Your strategic weekly content plans</p></div><button class="btn btn-primary" onclick="go('onboarding')">+ Generate New</button></div>
+        <div id="dash-plans-content"></div>
+      </div>
+      <div class="dash-panel" id="dash-ideas">
+        <div class="dash-header"><div><h2>Saved Ideas</h2><p>Individual content ideas you've bookmarked</p></div></div>
+        <div id="dash-ideas-content"></div>
+      </div>
+      <div class="dash-panel" id="dash-brands">
+        <div class="dash-header"><div><h2>Brand Profiles</h2><p>Reuse your saved brand settings for faster generation</p></div></div>
+        <div class="dash-empty"><div class="dash-empty-icon">🏷️</div><div class="dash-empty-title">No brand profiles saved</div><div class="dash-empty-sub">Complete the onboarding once and save your brand profile to reuse it anytime.</div><button class="btn btn-primary" onclick="go('onboarding')">Create Brand Profile</button></div>
+      </div>
+      <div class="dash-panel" id="dash-settings">
+        <div class="dash-header"><div><h2>Settings</h2><p>Manage your account preferences</p></div></div>
+        <div class="settings-form">
+          <div class="field"><label>Full Name</label><input type="text" placeholder="Your name" /></div>
+          <div class="field"><label>Email</label><input type="email" placeholder="your@email.com" /></div>
+          <div class="field"><label>Password</label><input type="password" placeholder="••••••••" /></div>
+          <button class="btn btn-primary" style="margin-top:8px">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════ STATE ════════════
+const state = {
+  currentScreen: 'landing',
+  onboardStep: 1,
+  totalSteps: 8,
+  outputType: 'ideas',
+  loadingMode: 'initial',
+  refinementFeedback: '',
+  flowActionsUnlocked: false,
+  brandName: '',
+  industry: '',
+  savedIdeas: new Set(),
+  data: {
+    audienceType: 'B2C',
+    ageGroups: [], tones: [], writingStyle: '',
+    platforms: [], contentTypes: [], postingFreq: '',
+    businessGoals: [],
+    primaryKeywords: [], secondaryKeywords: [],
+    interests: [],
+  }
+};
+const STORAGE_KEY = 'pmc_saved_data_v1';
+
+function persistSavedData() {
+  const payload = {
+    savedIdeas: [...state.savedIdeas],
+    brandName: state.brandName || '',
+    industry: state.industry || '',
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+}
+
+function loadSavedData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed.savedIdeas)) state.savedIdeas = new Set(parsed.savedIdeas);
+    if (parsed.brandName) state.brandName = parsed.brandName;
+    if (parsed.industry) state.industry = parsed.industry;
+  } catch (_) {}
+}
+
+// ════════════ SCREEN ROUTER ════════════
+function go(screen) {
+  // hide all
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.auth-page').forEach(s => s.classList.remove('active'));
+
+  if (screen === 'onboarding') {
+    state.onboardStep = 1;
+    state.loadingMode = 'initial';
+    state.refinementFeedback = '';
+    state.flowActionsUnlocked = false;
+    renderOnboardStep();
+    document.getElementById('screen-onboarding').classList.add('active');
+  } else if (screen === 'loading') {
+    document.getElementById('screen-loading').classList.add('active');
+    startLoading();
+  } else if (['login','signup','forgot'].includes(screen)) {
+    document.getElementById('screen-' + screen).classList.add('active');
+  } else {
+    document.getElementById('screen-' + screen).classList.add('active');
+    if (screen === 'results') renderResults();
+    if (screen === 'dashboard') renderDashboardData();
+  }
+  state.currentScreen = screen;
+  window.scrollTo(0, 0);
+}
+
+// ════════════ AUTH HELPERS ════════════
+function togglePass(inputId, iconEl) {
+  const inp = document.getElementById(inputId);
+  if (inp.type === 'password') { inp.type = 'text'; iconEl.textContent = '🙈'; }
+  else { inp.type = 'password'; iconEl.textContent = '👁'; }
+}
+
+function getStrength(pw) {
+  if (!pw) return null;
+  let s = 0;
+  if (pw.length >= 8) s++;
+  if (/[A-Z]/.test(pw)) s++;
+  if (/[0-9]/.test(pw)) s++;
+  if (/[^A-Za-z0-9]/.test(pw)) s++;
+  const labels = ['','Weak','Fair','Good','Strong'];
+  const colors = ['transparent','#B85C3C','#C47A2A','#5A7A5C','#5A7A5C'];
+  return { score: s, label: labels[s], color: colors[s], width: (s * 25) + '%' };
+}
+
+function updateStrength(inputId, barId, labelId) {
+  const val = document.getElementById(inputId).value;
+  const wrapId = inputId.includes('signup') ? 'signup-strength-wrap' : 'reset-strength-wrap';
+  const wrap = document.getElementById(wrapId);
+  if (!val) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  const s = getStrength(val);
+  const bar = document.getElementById(barId);
+  const lbl = document.getElementById(labelId);
+  bar.style.width = s.width;
+  bar.style.background = s.color;
+  lbl.textContent = s.label + ' password';
+  lbl.style.color = s.color;
+}
+
+function showAuthError(boxId, msgId, msg) {
+  document.getElementById(boxId).style.display = 'flex';
+  document.getElementById(msgId).textContent = msg;
+}
+function hideAuthError(boxId) { document.getElementById(boxId).style.display = 'none'; }
+
+// LOGIN
+function loginSubmit() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-password').value;
+  hideAuthError('login-error');
+  if (!email || !pass) { showAuthError('login-error','login-error-msg','Please fill in all fields.'); return; }
+  if (!email.includes('@')) { showAuthError('login-error','login-error-msg','Enter a valid email address.'); return; }
+  const btn = document.getElementById('login-btn');
+  btn.textContent = 'Signing in…'; btn.disabled = true;
+  setTimeout(() => { btn.textContent = 'Sign In to My Account'; btn.disabled = false; go('onboarding'); }, 1200);
+}
+
+// SIGNUP
+function signupSubmit() {
+  const fname = document.getElementById('signup-fname').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const pass  = document.getElementById('signup-password').value;
+  hideAuthError('signup-error');
+  if (!fname || !email || !pass) { showAuthError('signup-error','signup-error-msg','Please fill in all required fields.'); return; }
+  if (!email.includes('@')) { showAuthError('signup-error','signup-error-msg','Enter a valid email address.'); return; }
+  if (pass.length < 8) { showAuthError('signup-error','signup-error-msg','Password must be at least 8 characters.'); return; }
+  const btn = document.getElementById('signup-btn');
+  btn.textContent = 'Creating account…'; btn.disabled = true;
+  setTimeout(() => { btn.textContent = 'Create My Free Account →'; btn.disabled = false; go('onboarding'); }, 1400);
+}
+
+// FORGOT — steps
+let resendInterval = null;
+function showForgotStep(step) {
+  ['email','otp','reset','done'].forEach(s => {
+    document.getElementById('forgot-step-' + s).style.display = s === step ? '' : 'none';
+  });
+}
+function forgotEmailSubmit() {
+  const email = document.getElementById('forgot-email').value.trim();
+  hideAuthError('forgot-error');
+  if (!email.includes('@')) { document.getElementById('forgot-error').style.display='flex'; document.getElementById('forgot-error-msg').textContent='Enter a valid email address.'; return; }
+  document.getElementById('forgot-email-display').textContent = email;
+  buildOtpInputs();
+  showForgotStep('otp');
+  startResendTimer();
+}
+function forgotGoBack() { showForgotStep('email'); clearInterval(resendInterval); }
+
+function buildOtpInputs() {
+  const row = document.getElementById('otp-row');
+  row.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const inp = document.createElement('input');
+    inp.type = 'text'; inp.maxLength = 1; inp.className = 'otp-input';
+    inp.dataset.index = i;
+    inp.addEventListener('input', e => {
+      if (!/^\d*$/.test(e.target.value)) { e.target.value = ''; return; }
+      if (e.target.value && i < 5) row.children[i+1].focus();
+      checkOtpComplete();
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !e.target.value && i > 0) row.children[i-1].focus();
+    });
+    row.appendChild(inp);
+  }
+}
+
+function checkOtpComplete() {
+  const inputs = document.querySelectorAll('.otp-input');
+  const complete = [...inputs].every(i => i.value);
+  document.getElementById('otp-verify-btn').disabled = !complete;
+}
+
+function otpVerify() {
+  document.getElementById('otp-error').style.display = 'none';
+  showForgotStep('reset');
+}
+
+function startResendTimer() {
+  clearInterval(resendInterval);
+  let t = 30;
+  document.getElementById('resend-text').innerHTML = `Resend code in <strong>${t}s</strong>`;
+  resendInterval = setInterval(() => {
+    t--;
+    if (t <= 0) {
+      clearInterval(resendInterval);
+      document.getElementById('resend-text').innerHTML = `Didn't receive it? <a onclick="startResend()">Resend code</a>`;
+    } else {
+      document.getElementById('resend-text').innerHTML = `Resend code in <strong>${t}s</strong>`;
+    }
+  }, 1000);
+}
+function startResend() { startResendTimer(); }
+
+function resetSubmit() {
+  const np = document.getElementById('reset-new-pass').value;
+  const cp = document.getElementById('reset-confirm-pass').value;
+  document.getElementById('reset-error').style.display = 'none';
+  if (np.length < 8) { document.getElementById('reset-error').style.display='flex'; document.getElementById('reset-error-msg').textContent='Password must be at least 8 characters.'; return; }
+  if (np !== cp) { document.getElementById('reset-error').style.display='flex'; document.getElementById('reset-error-msg').textContent='Passwords do not match.'; return; }
+  showForgotStep('done');
+}
+
+// ════════════ LOADING ════════════
+const LOADING_MSGS = [
+  'Understanding your brand…',
+  'Analyzing audience pain points…',
+  'Mapping content opportunities…',
+  'Designing your content strategy…',
+  'Crafting strategic hooks…',
+  'Finalizing your plan…',
+];
+const REFINEMENT_LOADING_MSGS = [
+  'Reading your feedback…',
+  'Refining content direction…',
+  'Tightening hooks and angles…',
+  'Rebuilding your shortlisted ideas…',
+  'Quality-checking strategic fit…',
+  'Finalizing regenerated results…',
+];
+let loadInterval, loadTimeout, loadIdx = 0;
+function startLoading() {
+  clearInterval(loadInterval); clearTimeout(loadTimeout);
+  loadIdx = 0;
+  const el = document.getElementById('loading-message');
+  const msgs = state.loadingMode === 'refine' ? REFINEMENT_LOADING_MSGS : LOADING_MSGS;
+  el.style.opacity = '1';
+  el.textContent = msgs[0];
+  loadInterval = setInterval(() => {
+    el.style.opacity = '0';
+    setTimeout(() => {
+      loadIdx = (loadIdx + 1) % msgs.length;
+      el.textContent = msgs[loadIdx];
+      el.style.opacity = '1';
+    }, 400);
+  }, 1800);
+  loadTimeout = setTimeout(() => {
+    clearInterval(loadInterval);
+    go('results');
+  }, 10800);
+}
+
+// ════════════ ONBOARDING DATA ════════════
+const INDUSTRIES = ['SaaS / Tech','E-commerce','Health & Wellness','Finance','Education','Real Estate','Food & Beverage','Fashion','Consulting','Other'];
+const BRAND_STAGES = ['Just starting out','Early traction (0–1 years)','Growing (1–3 years)','Established (3+ years)'];
+const AGE_GROUPS = ['18–24','25–34','35–44','45–54','55+'];
+const AWARENESS_LEVELS = ['Not aware of the problem','Aware of problem, not solutions','Aware of solutions, not your brand','Familiar with your brand','Ready to buy'];
+const TONES = ['Professional','Witty','Inspirational','Bold','Conversational','Educational','Empathetic','Playful'];
+const WRITING_STYLES = ['Storytelling','Data-driven','How-to / Tutorial','Opinion / Thought Leadership','Case Study','Motivational'];
+const PLATFORMS = ['Instagram','LinkedIn','Twitter/X','YouTube','TikTok','Facebook','Newsletter','Blog'];
+const CONTENT_TYPES = ['Short-form Video','Carousel','Single Image','Long-form Post','Story','Article','Thread','Podcast Clip'];
+const POSTING_FREQS = ['1–2x per week','3–4x per week','Daily','2x daily','When inspired'];
+const GOALS = [
+  { id:'awareness', icon:'📢', title:'Brand Awareness', desc:'Reach new audiences & grow visibility' },
+  { id:'leads',     icon:'🎯', title:'Lead Generation', desc:'Capture interest & build pipeline' },
+  { id:'sales',     icon:'💸', title:'Drive Sales',     desc:'Convert followers into customers' },
+  { id:'community', icon:'🤝', title:'Build Community', desc:'Foster loyalty & engagement' },
+  { id:'education', icon:'🎓', title:'Educate Market',  desc:'Establish authority & teach your audience' },
+];
+const STEP_LABELS = ['Brand Basics','Target Audience','Business Goals','Brand Voice','Content Preferences','Keywords','Challenges'];
+
+// tag-input state per field
+const tagState = { interests: [], primaryKeywords: [], secondaryKeywords: [] };
+
+function renderOnboardStep() {
+  const s = state.onboardStep;
+  const total = state.totalSteps;
+
+  // progress bar
+  document.getElementById('progress-fill').style.width = ((s / total) * 100) + '%';
+
+  // counter
+  document.getElementById('onboard-step-counter').textContent = `Step ${Math.min(s,7)} of 7`;
+
+  // sidebar
+  const sidebar = document.getElementById('onboard-sidebar');
+  sidebar.innerHTML = STEP_LABELS.map((label, i) => {
+    const num = i + 1;
+    const cls = s === num ? 'active' : s > num ? 'done' : '';
+    const icon = s > num ? '✓' : num;
+    return `<div class="sidebar-step ${cls}"><div class="sidebar-step-num">${icon}</div><span class="sidebar-step-label">${label}</span></div>`;
+  }).join('');
+
+  // next button label
+  const btn = document.getElementById('btn-next');
+  btn.textContent = s === total ? 'Submit' : 'Continue →';
+
+  // render step content
+  const content = document.getElementById('step-content');
+  content.style.animation = 'none';
+  content.offsetHeight; // reflow
+  content.style.animation = 'slideIn .35s ease';
+  content.innerHTML = getStepHTML(s);
+
+  // re-attach tag inputs
+  ['interests','primaryKeywords','secondaryKeywords'].forEach(key => {
+    const area = document.getElementById('tag-' + key);
+    if (area) renderTagArea(key);
+  });
+}
+
+function getStepHTML(s) {
+  switch(s) {
+    case 1: return `
+      <div class="step-eyebrow">Step 1 of 7</div>
+      <h2 class="step-title">Let's meet your brand</h2>
+      <p class="step-sub">Tell us about your brand so we can think like you — not like a generic AI.</p>
+      <div class="field-row">
+        <div class="field"><label>Brand Name</label><input type="text" id="f-brandName" placeholder="e.g. GrowthLab" value="${state.data.brandName||''}" /></div>
+        <div class="field"><label>Industry</label><select id="f-industry">${optionsHTML(INDUSTRIES, state.data.industry)}</select></div>
+      </div>
+      <div class="field"><label>Product / Service Description</label><textarea id="f-description" placeholder="Describe what you sell, create, or help people with…">${state.data.description||''}</textarea></div>
+      <div class="field"><label>Unique Selling Proposition (USP)</label><textarea id="f-usp" placeholder="What makes you different from everyone else in your space?" style="min-height:70px">${state.data.usp||''}</textarea></div>
+      <div class="field"><label>Brand Stage</label><select id="f-brandStage">${optionsHTML(BRAND_STAGES, state.data.brandStage)}</select></div>`;
+    case 2: return `
+      <div class="step-eyebrow">Step 2 of 7</div>
+      <h2 class="step-title">Who are you talking to?</h2>
+      <p class="step-sub">Your content only works if it speaks directly to the right person. Help us understand them.</p>
+      <div class="field"><label>Audience Type</label>
+        <div class="toggle-row">
+          <button class="toggle-opt ${state.data.audienceType==='B2B'?'active':''}" onclick="setToggle('audienceType','B2B',this)">B2B — Businesses</button>
+          <button class="toggle-opt ${state.data.audienceType==='B2C'?'active':''}" onclick="setToggle('audienceType','B2C',this)">B2C — Consumers</button>
+        </div>
+      </div>
+      <div class="field"><label>Age Group (select all that apply)</label><div class="chips" id="chips-ageGroups">${chipsHTML(AGE_GROUPS, state.data.ageGroups, 'ageGroups')}</div></div>
+      <div class="field"><label>Profession / Job Title</label><input type="text" id="f-profession" placeholder="e.g. Marketing Manager, Freelance Designer…" value="${state.data.profession||''}" /></div>
+      <div class="field"><label>Interests & Passions</label><div class="tag-input-area" id="tag-interests" onclick="focusTagInput('interests')"></div></div>
+      <div class="field-row">
+        <div class="field"><label>Their Biggest Pain Points</label><textarea id="f-painPoints" placeholder="What keeps them up at night?">${state.data.painPoints||''}</textarea></div>
+        <div class="field"><label>Their Goals</label><textarea id="f-goals" placeholder="What are they trying to achieve?">${state.data.audienceGoals||''}</textarea></div>
+      </div>
+      <div class="field"><label>Awareness Level</label><select id="f-awarenessLevel">${optionsHTML(AWARENESS_LEVELS, state.data.awarenessLevel, 'How aware are they of their problem?')}</select></div>`;
+    case 3: return `
+      <div class="step-eyebrow">Step 3 of 7</div>
+      <h2 class="step-title">What's your content working towards?</h2>
+      <p class="step-sub">Every piece of content should serve a purpose. Pick everything that applies to your stage.</p>
+      <div class="goal-cards">${GOALS.map(g=>`
+        <button class="goal-card ${state.data.businessGoals.includes(g.id)?'active':''}" onclick="toggleGoal('${g.id}',this)">
+          <span class="goal-card-icon">${g.icon}</span>
+          <div><div class="goal-card-title">${g.title}</div><div class="goal-card-desc">${g.desc}</div></div>
+        </button>`).join('')}
+      </div>`;
+    case 4: return `
+      <div class="step-eyebrow">Step 4 of 7</div>
+      <h2 class="step-title">How does your brand sound?</h2>
+      <p class="step-sub">Your voice is your fingerprint. Let's capture what makes your communication uniquely yours.</p>
+      <div class="field"><label>Brand Tone (select all that apply)</label><div class="chips" id="chips-tones">${chipsHTML(TONES, state.data.tones, 'tones')}</div></div>
+      <div class="field"><label>Primary Writing Style</label><div class="chips" id="chips-writingStyle">${WRITING_STYLES.map(s=>`<button class="chip ${state.data.writingStyle===s?'active':''}" onclick="setSingle('writingStyle','${s}',this,'chips-writingStyle')">${s}</button>`).join('')}</div></div>
+      <div class="field"><label>Example Brands or Creators You Admire (optional)</label><input type="text" id="f-exampleBrands" placeholder="e.g. Alex Hormozi, Notion, Morning Brew…" value="${state.data.exampleBrands||''}" /></div>`;
+    case 5: return `
+      <div class="step-eyebrow">Step 5 of 7</div>
+      <h2 class="step-title">Where and how will you show up?</h2>
+      <p class="step-sub">Your strategy should match the platforms your audience actually uses. Be honest about where you'll show up consistently.</p>
+      <div class="field"><label>Platforms</label><div class="chips" id="chips-platforms">${chipsHTML(PLATFORMS, state.data.platforms, 'platforms')}</div></div>
+      <div class="field"><label>Content Formats You Can Create</label><div class="chips" id="chips-contentTypes">${chipsHTML(CONTENT_TYPES, state.data.contentTypes, 'contentTypes')}</div></div>
+      <div class="field"><label>Posting Frequency</label><select id="f-postingFreq">${optionsHTML(POSTING_FREQS, state.data.postingFreq, 'How often can you realistically post?')}</select></div>`;
+    case 6: return `
+      <div class="step-eyebrow">Step 6 of 7</div>
+      <h2 class="step-title">What's your content territory?</h2>
+      <p class="step-sub">Keywords and topics help us build a strategy that's ownable, searchable, and on-brand.</p>
+      <div class="field"><label>Primary Keywords</label><div class="tag-input-area" id="tag-primaryKeywords" onclick="focusTagInput('primaryKeywords')"></div></div>
+      <div class="field"><label>Secondary Keywords</label><div class="tag-input-area" id="tag-secondaryKeywords" onclick="focusTagInput('secondaryKeywords')"></div></div>
+      <div class="field-row">
+        <div class="field"><label>Focus Topics</label><textarea id="f-focusTopics" placeholder="Topics you want to own and be known for…">${state.data.focusTopics||''}</textarea></div>
+        <div class="field"><label>Topics to Avoid</label><textarea id="f-avoidTopics" placeholder="Anything off-limits or off-brand…">${state.data.avoidTopics||''}</textarea></div>
+      </div>`;
+    case 7: return `
+      <div class="step-eyebrow">Step 7 of 7</div>
+      <h2 class="step-title">What's holding you back?</h2>
+      <p class="step-sub">This is the most important question. Knowing your real struggle helps us give you a strategy that actually solves it.</p>
+      <div class="field"><label>Your Biggest Content Challenge Right Now</label>
+        <textarea id="f-challenges" style="min-height:140px" placeholder="Be honest — are you struggling with consistency? Not knowing what to post? Low engagement? Running out of ideas? Tell us everything.">${state.data.challenges||''}</textarea>
+      </div>`;
+    case 8: return `
+      <div class="step-eyebrow">Almost there!</div>
+      <h2 class="step-title">What do you want to generate?</h2>
+      <p class="step-sub">Choose how you'd like your content strategy delivered — you can always generate the other later.</p>
+      <div class="output-cards">
+        <button class="output-card ${state.outputType==='ideas'?'active':''}" onclick="setOutputType('ideas',this)">
+          <div class="output-card-icon">💡</div>
+          <div class="output-card-title">Topic Ideas</div>
+          <div class="output-card-sub">Get 10–20 strategic content ideas tailored to your brand, audience, and goals.</div>
+          <span class="output-card-tag">Quick inspiration</span>
+        </button>
+        <button class="output-card ${state.outputType==='plan'?'active':''}" onclick="setOutputType('plan',this)">
+          <div class="output-card-icon">🗓️</div>
+          <div class="output-card-title">7-Day Content Plan</div>
+          <div class="output-card-sub">A structured weekly plan with daily themes, hooks, and strategy — ready to execute.</div>
+          <span class="output-card-tag" style="background:rgba(90,122,92,.12);color:var(--olive)">Full strategy</span>
+        </button>
+      </div>`;
+    default: return '';
+  }
+}
+
+function optionsHTML(arr, selected, placeholder) {
+  let html = placeholder ? `<option value="">${placeholder}</option>` : `<option value="">Select…</option>`;
+  arr.forEach(a => { html += `<option ${a===selected?'selected':''}>${a}</option>`; });
+  return html;
+}
+function chipsHTML(arr, selected, key) {
+  return arr.map(a => `<button class="chip ${selected.includes(a)?'active':''}" onclick="toggleChip('${key}','${a}',this)">${a}</button>`).join('');
+}
+
+// chip toggle
+function toggleChip(key, val, el) {
+  const arr = state.data[key];
+  if (arr.includes(val)) { state.data[key] = arr.filter(x => x !== val); el.classList.remove('active'); }
+  else { state.data[key].push(val); el.classList.add('active'); }
+}
+function setToggle(key, val, el) {
+  state.data[key] = val;
+  el.closest('.toggle-row').querySelectorAll('.toggle-opt').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+function toggleGoal(id, el) {
+  const arr = state.data.businessGoals;
+  if (arr.includes(id)) { state.data.businessGoals = arr.filter(x => x !== id); el.classList.remove('active'); }
+  else { state.data.businessGoals.push(id); el.classList.add('active'); }
+}
+function setSingle(key, val, el, containerId) {
+  state.data[key] = val;
+  document.getElementById(containerId).querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+function setOutputType(type, el) {
+  state.outputType = type;
+  document.querySelectorAll('.output-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// tag inputs
+function renderTagArea(key) {
+  const area = document.getElementById('tag-' + key);
+  if (!area) return;
+  const tags = tagState[key];
+  const focused = area.classList.contains('focused');
+  area.innerHTML = tags.map(t =>
+    `<span class="tag-item">${t}<span class="tag-remove" onclick="removeTag('${key}','${t}',event)">×</span></span>`
+  ).join('') + `<input class="tag-bare-input" id="tag-input-${key}" placeholder="${tags.length===0?getTagPlaceholder(key):''}" onkeydown="tagKeydown(event,'${key}')" onblur="tagBlur('${key}')" onfocus="document.getElementById('tag-${key}').classList.add('focused')" />`;
+  if (focused) { const inp = document.getElementById('tag-input-'+key); if(inp) inp.focus(); }
+}
+function getTagPlaceholder(key) {
+  if (key==='interests') return 'Type and press Enter — e.g. personal growth, productivity…';
+  if (key==='primaryKeywords') return 'Core terms your content should rank for…';
+  return 'Supporting terms and phrases…';
+}
+function focusTagInput(key) { const el = document.getElementById('tag-input-' + key); if(el) el.focus(); }
+function tagKeydown(e, key) {
+  const inp = e.target;
+  if ((e.key === 'Enter' || e.key === ',') && inp.value.trim()) {
+    e.preventDefault();
+    const v = inp.value.trim().replace(/,$/,'');
+    if (v && !tagState[key].includes(v)) { tagState[key].push(v); }
+    renderTagArea(key);
+    setTimeout(() => focusTagInput(key), 0);
+  }
+  if (e.key === 'Backspace' && !inp.value && tagState[key].length) {
+    tagState[key].pop();
+    renderTagArea(key);
+    setTimeout(() => focusTagInput(key), 0);
+  }
+}
+function tagBlur(key) {
+  const inp = document.getElementById('tag-input-' + key);
+  if (inp && inp.value.trim()) {
+    const v = inp.value.trim().replace(/,$/,'');
+    if (v && !tagState[key].includes(v)) tagState[key].push(v);
+    renderTagArea(key);
+  }
+  setTimeout(() => {
+    const area = document.getElementById('tag-' + key);
+    if (area && !area.contains(document.activeElement)) area.classList.remove('focused');
+  }, 100);
+}
+function removeTag(key, val, e) {
+  e.stopPropagation();
+  tagState[key] = tagState[key].filter(t => t !== val);
+  renderTagArea(key);
+}
+
+// save step data
+function saveStepData() {
+  const s = state.onboardStep;
+  const get = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+  if (s===1) { state.data.brandName=get('f-brandName'); state.data.industry=get('f-industry'); state.data.description=get('f-description'); state.data.usp=get('f-usp'); state.data.brandStage=get('f-brandStage'); state.brandName=state.data.brandName; }
+  if (s===2) { state.data.profession=get('f-profession'); state.data.painPoints=get('f-painPoints'); state.data.audienceGoals=get('f-goals'); state.data.awarenessLevel=get('f-awarenessLevel'); state.data.interests=[...tagState.interests]; }
+  if (s===4) { state.data.exampleBrands=get('f-exampleBrands'); }
+  if (s===5) { state.data.postingFreq=get('f-postingFreq'); }
+  if (s===6) { state.data.focusTopics=get('f-focusTopics'); state.data.avoidTopics=get('f-avoidTopics'); state.data.primaryKeywords=[...tagState.primaryKeywords]; state.data.secondaryKeywords=[...tagState.secondaryKeywords]; }
+  if (s===7) { state.data.challenges=get('f-challenges'); }
+}
+
+function onboardNext() {
+  saveStepData();
+  if (state.onboardStep < state.totalSteps) {
+    state.onboardStep++;
+    renderOnboardStep();
+    document.getElementById('onboard-main').scrollTop = 0;
+  } else {
+    state.loadingMode = 'initial';
+    go('loading');
+  }
+}
+function onboardBack() {
+  saveStepData();
+  if (state.onboardStep > 1) {
+    state.onboardStep--;
+    renderOnboardStep();
+  } else {
+    go('login');
+  }
+}
+
+// ════════════ RESULTS ════════════
+const SAMPLE_IDEAS = [
+  { title:'5 Signs You\'re Ready to Start Posting on LinkedIn (But Haven\'t Yet)', hook:'Most people wait until they\'re "ready." Here\'s why that\'s the wrong move.', angle:'Permission-giving insight', pain:'Fear of starting', platform:'LinkedIn', type:'Carousel' },
+  { title:'The Content Mistake That\'s Costing You Followers Every Week', hook:'It\'s not your design. It\'s not your frequency. It\'s this one thing.', angle:'Curiosity-driven reveal', pain:'Slow growth', platform:'Instagram', type:'Reel' },
+  { title:'What Actually Happens When You Post Consistently for 30 Days', hook:'We tracked it so you don\'t have to. The numbers will surprise you.', angle:'Data-driven case study', pain:'Inconsistency', platform:'LinkedIn', type:'Article' },
+  { title:'Behind the Scenes: How We Build a Month of Content in One Day', hook:'Content batching isn\'t just a strategy — it\'s the difference between burnout and flow.', angle:'Process reveal', pain:'Time constraints', platform:'TikTok', type:'Short Video' },
+  { title:'The Founder\'s Guide to Writing Hooks That Stop the Scroll', hook:'Your content isn\'t boring. Your first line is.', angle:'Tactical how-to', pain:'Low engagement', platform:'Twitter/X', type:'Thread' },
+  { title:'Why Your Audience Isn\'t Engaging (And It\'s Not What You Think)', hook:'Stop blaming the algorithm. Start with this instead.', angle:'Counterintuitive take', pain:'Low engagement', platform:'Instagram', type:'Carousel' },
+  { title:'3 Content Pillars Every Service Business Needs in 2025', hook:'If you\'re posting randomly and hoping for results — this changes everything.', angle:'Framework/system', pain:'No strategy', platform:'LinkedIn', type:'Long-form Post' },
+  { title:'Real Talk: What Nobody Tells You About Building a Personal Brand', hook:'The honest version. No fluff, no filters.', angle:'Authenticity play', pain:'Imposter syndrome', platform:'Instagram', type:'Story Series' },
+  { title:'How to Turn One Blog Post Into 12 Pieces of Content', hook:'Stop starting from zero every week. Here\'s the repurposing system.', angle:'Efficiency hack', pain:'Content overwhelm', platform:'Newsletter', type:'Article' },
+  { title:'The Only Content Calendar Template You\'ll Ever Need (Free)', hook:'We built it. You use it. Let\'s go.', angle:'Value giveaway', pain:'Inconsistency', platform:'Instagram', type:'Carousel' },
+  { title:'I Posted Every Day for 90 Days. Here\'s What Actually Changed.', hook:'Not just follower counts. The unexpected results.', angle:'Personal narrative', pain:'Doubting the process', platform:'LinkedIn', type:'Long-form Post' },
+  { title:'Content That Converts vs. Content That Just Gets Likes', hook:'Vanity metrics feel good. Revenue metrics change businesses.', angle:'Reframe + CTA shift', pain:'Engagement without sales', platform:'Twitter/X', type:'Thread' },
+];
+const SAMPLE_PLAN = [
+  { title:'What Is [Your Brand] Really About? (A 60-second explanation)', hook:'We\'re not another [industry] brand. Here\'s what makes us different.', angle:'Clear brand positioning that cuts through noise', why:'Starting with identity builds recognition and sets audience expectations.', format:'Reel / Short Video', theme:'Awareness', goal:'Brand Identity', color:'#5A7A5C', bg:'rgba(90,122,92,0.1)' },
+  { title:'The #1 Problem We See in [Target Audience] Every Single Week', hook:'You\'re not the only one struggling with this — but here\'s why it keeps happening.', angle:'Name the exact pain your audience lives with', why:'Naming a shared problem creates instant resonance and shares.', format:'Carousel', theme:'Problem', goal:'Problem Awareness', color:'#B85C3C', bg:'rgba(184,92,60,0.1)' },
+  { title:'A Day in the Life of Our Customer Before vs. After', hook:'Same person. Different story. Here\'s what changed.', angle:'Before/after transformation narrative', why:'Transformation stories are deeply relatable and emotionally driven.', format:'Story Series', theme:'Relatable', goal:'Relatability', color:'#C47A2A', bg:'rgba(196,122,42,0.1)' },
+  { title:'The Framework We Use to [Key Outcome] — Explained Simply', hook:'It took us years to build this. It\'ll take you 3 minutes to understand it.', angle:'Unique methodology or approach', why:'Proprietary frameworks build authority and encourage saves.', format:'Long-form Post', theme:'Authority', goal:'Authority', color:'#8C6E50', bg:'rgba(140,110,80,0.1)' },
+  { title:'Hot Take: [Controversial Opinion in Your Niche]', hook:'You might not agree. But after reading this, you\'ll see why we stand by it.', angle:'Polarizing perspective that starts conversation', why:'Engagement posts with strong POVs drive comments and reach.', format:'Thread', theme:'Engagement', goal:'Engagement', color:'#E8602C', bg:'rgba(232,96,44,0.1)' },
+  { title:'Everything You Need to Know About [Core Topic] in 5 Minutes', hook:'Consider this your complete beginner\'s guide — no jargon, no fluff.', angle:'Condensed expert breakdown for newcomers', why:'Educational content earns trust and generates saves for later.', format:'Carousel', theme:'Education', goal:'Education', color:'#5A7A5C', bg:'rgba(90,122,92,0.1)' },
+  { title:'Here\'s How You Can Get Started with [Product/Service] Today', hook:'No waiting. No overthinking. Here\'s your first step.', angle:'Low-friction entry point with clear value proposition', why:'Soft sells that lead with value convert far better than direct pitches.', format:'Post + Link', theme:'Soft Sell', goal:'Conversion', color:'#C47A2A', bg:'rgba(196,122,42,0.1)' },
+];
+
+let activeFilter = 'All';
+let currentResultsView = 'ideas';
+
+function setResultsView(view) {
+  currentResultsView = view;
+  document.getElementById('results-ideas-view').style.display = view === 'ideas' ? '' : 'none';
+  document.getElementById('results-plan-view').style.display = view === 'plan' ? '' : 'none';
+  document.getElementById('view-ideas-btn').classList.toggle('active', view === 'ideas');
+  document.getElementById('view-plan-btn').classList.toggle('active', view === 'plan');
+}
+
+function renderResults() {
+  // brand line
+  const bn = state.brandName || 'your brand';
+  document.getElementById('results-brand-line').textContent = `Selected topic ideas for ${bn} (Max 10 cards)`;
+
+  const refineNote = document.getElementById('results-refine-note');
+  if (state.refinementFeedback) {
+    refineNote.style.display = 'block';
+    refineNote.textContent = `Refined with your feedback: "${state.refinementFeedback}"`;
+  } else {
+    refineNote.style.display = 'none';
+    refineNote.textContent = '';
+  }
+
+  // set initial view
+  setResultsView(state.outputType);
+  document.getElementById('flow-actions').classList.toggle('active', state.flowActionsUnlocked);
+  closeRefinementStep();
+
+  // filter chips
+  const filterRow = document.getElementById('filter-row');
+  const platforms = ['All','Instagram','LinkedIn','Twitter/X','TikTok','Newsletter'];
+  filterRow.innerHTML = platforms.map(p =>
+    `<button class="filter-chip ${p===activeFilter?'active':''}" onclick="setFilter('${p}',this)">${p}</button>`
+  ).join('');
+
+  renderIdeas();
+  renderPlan();
+}
+
+function setFilter(val, el) {
+  activeFilter = val;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderIdeas();
+}
+
+function renderIdeas() {
+  const grid = document.getElementById('ideas-grid');
+  const ideaPool = SAMPLE_IDEAS.slice(0, 10);
+  const filtered = activeFilter === 'All' ? ideaPool : ideaPool.filter(i => i.platform === activeFilter);
+  grid.innerHTML = filtered.map((idea, i) => `
+    <div class="idea-card">
+      <div class="idea-card-num">IDEA ${String(i+1).padStart(2,'0')}</div>
+      <div class="idea-card-title">${idea.title}</div>
+      <div class="idea-card-hook">💬 ${idea.hook}</div>
+      <div class="idea-card-tags">
+        <span class="tag-pill tag-platform">${idea.platform}</span>
+        <span class="tag-pill tag-type">${idea.type}</span>
+        <span class="tag-pill tag-pain">${idea.pain}</span>
+      </div>
+      <div class="idea-card-actions">
+        <button class="card-btn ${state.savedIdeas.has('idea-'+i)?'saved':''}" onclick="toggleSave('idea-${i}',this)">${state.savedIdeas.has('idea-'+i)?'✓ Saved':'⊕ Save'}</button>
+        <button class="card-btn" onclick="copyText('${idea.title.replace(/'/g,"\\'")}',this)">⊡ Copy</button>
+      </div>
+    </div>`).join('');
+}
+
+function handleGenerateFromIdeas() {
+  state.outputType = 'plan';
+  state.flowActionsUnlocked = true;
+  setResultsView('plan');
+  document.getElementById('flow-actions').classList.add('active');
+  closeRefinementStep();
+}
+
+function openRefinementStep() {
+  document.getElementById('refinement-panel').classList.add('active');
+  const input = document.getElementById('refinement-input');
+  if (input) input.focus();
+}
+
+function closeRefinementStep() {
+  document.getElementById('refinement-panel').classList.remove('active');
+}
+
+function submitRefinementStep() {
+  const input = document.getElementById('refinement-input');
+  if (!input) return;
+  const feedback = input.value.trim();
+  if (!feedback) { input.focus(); return; }
+  state.refinementFeedback = feedback;
+  state.loadingMode = 'refine';
+  state.outputType = 'ideas';
+  go('loading');
+}
+
+function saveFullPlan() {
+  for (let i = 0; i < SAMPLE_PLAN.length; i++) state.savedIdeas.add('plan-' + i);
+  persistSavedData();
+  renderPlan();
+}
+
+function openSaveFullPlanPage() {
+  saveFullPlan();
+  renderSaveFullPlanPage();
+  go('save-full-plan');
+}
+
+function openSaveIndividualPage() {
+  renderSaveIndividualPage();
+  go('save-individual');
+}
+
+function openCopyPage() {
+  renderCopyPage();
+  go('copy-page');
+}
+
+function buildFullPlanText() {
+  return SAMPLE_PLAN.map((item, idx) => `Day ${idx + 1} (${item.theme})\nTitle: ${item.title}\nHook: ${item.hook}\nAngle: ${item.angle}`).join('\n\n');
+}
+
+function renderSaveFullPlanPage() {
+  const summary = document.getElementById('save-full-plan-summary');
+  const list = document.getElementById('save-full-plan-list');
+  if (!summary || !list) return;
+  summary.textContent = `Saved ${SAMPLE_PLAN.length} plan days successfully.`;
+  list.innerHTML = SAMPLE_PLAN.map((item, idx) => `
+    <div class="action-list-item">
+      <span>Day ${idx + 1}: ${item.title}</span>
+      <span class="tiny-pill">Saved</span>
+    </div>
+  `).join('');
+}
+
+function renderSaveIndividualPage() {
+  const grid = document.getElementById('save-individual-grid');
+  if (!grid) return;
+  const ideaPool = SAMPLE_IDEAS.slice(0, 10);
+  grid.innerHTML = ideaPool.map((idea, idx) => {
+    const key = 'idea-' + idx;
+    const isSaved = state.savedIdeas.has(key);
+    return `
+      <div class="idea-card">
+        <div class="idea-card-num">IDEA ${String(idx + 1).padStart(2,'0')}</div>
+        <div class="idea-card-title">${idea.title}</div>
+        <div class="idea-card-hook">💬 ${idea.hook}</div>
+        <div class="idea-card-actions">
+          <button class="card-btn ${isSaved ? 'saved' : ''}" onclick="toggleIdeaFromLibrary(${idx}, this)">${isSaved ? '✓ Saved' : '⊕ Save'}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  updateSavedIdeaSummary();
+}
+
+function toggleIdeaFromLibrary(idx, btn) {
+  const key = 'idea-' + idx;
+  if (state.savedIdeas.has(key)) {
+    state.savedIdeas.delete(key);
+    btn.textContent = '⊕ Save';
+    btn.classList.remove('saved');
+  } else {
+    state.savedIdeas.add(key);
+    btn.textContent = '✓ Saved';
+    btn.classList.add('saved');
+  }
+  persistSavedData();
+  updateSavedIdeaSummary();
+}
+
+function updateSavedIdeaSummary() {
+  const summary = document.getElementById('save-individual-summary');
+  if (!summary) return;
+  const savedIdeaCount = [...state.savedIdeas].filter(k => k.startsWith('idea-')).length;
+  summary.textContent = `${savedIdeaCount} individual ideas saved.`;
+}
+
+function renderCopyPage() {
+  const textArea = document.getElementById('copy-page-text');
+  const status = document.getElementById('copy-page-status');
+  if (!textArea || !status) return;
+  textArea.value = buildFullPlanText();
+  status.textContent = 'Ready to copy';
+}
+
+function copyPlanFromPage(btn) {
+  const textArea = document.getElementById('copy-page-text');
+  const status = document.getElementById('copy-page-status');
+  if (!textArea || !status) return;
+  navigator.clipboard?.writeText(textArea.value).catch(()=>{});
+  const originalText = btn.textContent;
+  btn.textContent = 'Copied!';
+  status.textContent = 'Copied to clipboard';
+  setTimeout(() => { btn.textContent = originalText; }, 1200);
+}
+
+function renderPlan() {
+  const grid = document.getElementById('plan-grid');
+  grid.innerHTML = SAMPLE_PLAN.map((item, i) => `
+    <div class="day-section">
+      <div class="day-header">
+        <span class="day-badge" style="background:${item.bg};color:${item.color}">Day ${i+1} · ${item.theme}</span>
+        <div class="day-divider"></div>
+        <span class="day-goal-label">${item.goal}</span>
+      </div>
+      <div class="plan-card">
+        <div>
+          <div class="plan-card-title">${item.title}</div>
+          <div class="plan-card-hook">"${item.hook}"</div>
+          <div class="plan-card-angle">${item.angle}</div>
+          <div class="plan-card-why">💡 ${item.why}</div>
+          <div class="idea-card-actions">
+            <button class="card-btn ${state.savedIdeas.has('plan-'+i)?'saved':''}" onclick="toggleSave('plan-${i}',this)">${state.savedIdeas.has('plan-'+i)?'✓ Saved':'⊕ Save'}</button>
+            <button class="card-btn" onclick="copyText('${item.title.replace(/'/g,"\\'")}',this)">⊡ Copy</button>
+          </div>
+        </div>
+        <div class="plan-card-right">
+          <span class="format-badge">${item.format}</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleSave(key, btn) {
+  if (state.savedIdeas.has(key)) { state.savedIdeas.delete(key); btn.textContent = '⊕ Save'; btn.classList.remove('saved'); }
+  else { state.savedIdeas.add(key); btn.textContent = '✓ Saved'; btn.classList.add('saved'); }
+  persistSavedData();
+  if (state.currentScreen === 'dashboard') renderDashboardData();
+}
+function copyText(text, btn) {
+  navigator.clipboard?.writeText(text).catch(()=>{});
+  const orig = btn.textContent;
+  btn.textContent = '✓ Copied!';
+  setTimeout(() => btn.textContent = orig, 1500);
+}
+
+// ════════════ DASHBOARD ════════════
+function setDashTab(tab) {
+  document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('dash-' + tab).classList.add('active');
+  document.querySelectorAll('.dash-nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector(`.dash-nav-item[data-tab="${tab}"]`).classList.add('active');
+  renderDashboardData();
+}
+
+function renderDashboardData() {
+  const plansWrap = document.getElementById('dash-plans-content');
+  const ideasWrap = document.getElementById('dash-ideas-content');
+  if (!plansWrap || !ideasWrap) return;
+
+  const savedPlanKeys = [...state.savedIdeas].filter(k => k.startsWith('plan-'));
+  const savedIdeaKeys = [...state.savedIdeas].filter(k => k.startsWith('idea-'));
+
+  if (!savedPlanKeys.length) {
+    plansWrap.innerHTML = `<div class="dash-empty"><div class="dash-empty-icon">🗓️</div><div class="dash-empty-title">No saved plans yet</div><div class="dash-empty-sub">Generate your first 7-day content plan and save it here for easy access.</div><button class="btn btn-primary" onclick="go('onboarding')">Generate My First Plan</button></div>`;
+  } else {
+    const cards = savedPlanKeys.map(key => {
+      const idx = Number(key.replace('plan-', ''));
+      const item = SAMPLE_PLAN[idx];
+      if (!item) return '';
+      return `<div class="plan-card"><div><div class="plan-card-title">${item.title}</div><div class="plan-card-hook">"${item.hook}"</div><div class="plan-card-angle">${item.angle}</div></div><div class="plan-card-right"><span class="format-badge">${item.format}</span></div></div>`;
+    }).join('');
+    plansWrap.innerHTML = `<div class="plan-grid">${cards}</div>`;
+  }
+
+  if (!savedIdeaKeys.length) {
+    ideasWrap.innerHTML = `<div class="dash-empty"><div class="dash-empty-icon">💡</div><div class="dash-empty-title">No saved ideas yet</div><div class="dash-empty-sub">Browse your generated ideas and save the ones that spark something.</div><button class="btn btn-primary" onclick="go('onboarding')">Generate Ideas</button></div>`;
+  } else {
+    const cards = savedIdeaKeys.map(key => {
+      const idx = Number(key.replace('idea-', ''));
+      const idea = SAMPLE_IDEAS[idx];
+      if (!idea) return '';
+      return `<div class="idea-card"><div class="idea-card-num">IDEA ${String(idx + 1).padStart(2,'0')}</div><div class="idea-card-title">${idea.title}</div><div class="idea-card-hook">💬 ${idea.hook}</div><div class="idea-card-tags"><span class="tag-pill tag-platform">${idea.platform}</span><span class="tag-pill tag-type">${idea.type}</span><span class="tag-pill tag-pain">${idea.pain}</span></div></div>`;
+    }).join('');
+    ideasWrap.innerHTML = `<div class="ideas-grid">${cards}</div>`;
+  }
+}
+
+// ════════════ INIT ════════════
+// Reset forgot password to email step whenever we navigate to it
+const origGo = go;
+window.go = function(screen) {
+  if (screen === 'forgot') showForgotStep('email');
+  origGo(screen);
+};
+
+// initial render
+loadSavedData();
+document.getElementById('screen-landing').classList.add('active');
+</script>
+</body>
+</html>
